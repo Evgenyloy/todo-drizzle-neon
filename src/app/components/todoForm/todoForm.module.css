@@ -1,0 +1,25 @@
+.form {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+  max-width: 600px;
+}
+
+.formInput {
+  padding: 5px;
+  border: 1px solid;
+  flex: 1;
+  border-radius: 4px;
+}
+
+.button {
+  background-color: dodgerblue;
+  padding-inline: 20px;
+  padding-block: 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  color: white;
+}
+.button:hover {
+  background-color: rgb(0, 106, 212);
+}

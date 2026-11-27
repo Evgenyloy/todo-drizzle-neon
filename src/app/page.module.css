@@ -1,0 +1,9 @@
+.main {
+  padding: 8px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.fallback{
+    color: rgb(151, 151, 151);
+}

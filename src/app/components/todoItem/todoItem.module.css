@@ -1,0 +1,52 @@
+.item {
+  max-width: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  border: 1px solid lightgray;
+  padding: 3px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  font-size: 26px;
+}
+
+.button {
+  background: none;
+  border: none;
+}
+
+.buttonCross {
+  background: none;
+  border: none;
+  color: red;
+}
+
+.done {
+  text-decoration: line-through;
+  color: rgb(118, 118, 118);
+}
+
+.tick {
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  padding: 5px;
+}
+.tickDone {
+  opacity: 0.4;
+}
+
+.cross {
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.iconsContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}

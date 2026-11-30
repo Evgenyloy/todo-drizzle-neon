@@ -4,6 +4,7 @@ import { db } from "../db/index";
 import { todo } from "../db/schema";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 export async function getTodos() {
   return await db.select().from(todo).orderBy(todo.createdAt);
@@ -26,4 +27,14 @@ export async function toggleTodo(id: number) {
 export async function deleteTodo(id: number) {
   await db.delete(todo).where(eq(todo.id, id));
   revalidatePath("/");
+}
+
+export async function updateTodo(id: number, formData: FormData) {
+  const text = formData.get("text") as string;
+  if (!text) return;
+
+  await db.update(todo).set({ text }).where(eq(todo.id, id));
+  revalidatePath("/");
+  revalidatePath("/done");
+  redirect("/");
 }

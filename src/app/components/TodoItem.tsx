@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { toggleTodo, deleteTodo } from "../actions";
 import { Cross } from "../components/Icons";
 import { Tick } from "../components/Icons";
@@ -42,6 +43,13 @@ async function TodoItem({ todo, index }: { todo: Todo; index: number }) {
         <button type="submit" className="text-red-500">
           {<Cross className="w-[40px] h-[40px] cursor-pointer p-[5px]" />}
         </button>
+
+        <Link
+          href={`/edit/${todo.id}`}
+          className="text-sm text-blue-500 hover:underline"
+        >
+          Ред.
+        </Link>
       </form>
     </li>
   );

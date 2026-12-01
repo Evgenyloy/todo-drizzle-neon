@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "db:seed": "tsx ./src/db/seed.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
@@ -23,6 +24,7 @@
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

@@ -2,7 +2,7 @@
 
 import { db } from "../db/index";
 import { todo } from "../db/schema";
-import { eq } from "drizzle-orm";
+import { eq, count } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -37,4 +37,12 @@ export async function updateTodo(id: number, formData: FormData) {
   revalidatePath("/");
   revalidatePath("/done");
   redirect("/");
+}
+
+export async function getDoneCount() {
+  const [row] = await db
+    .select({ value: count() })
+    .from(todo)
+    .where(eq(todo.done, true));
+  return row?.value ?? 0;
 }

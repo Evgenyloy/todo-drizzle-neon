@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function getTodos() {
-  return await db.select().from(todo).orderBy(todo.createdAt);
+  return await db.select().from(todo).orderBy(todo.id);
 }
 
 export async function addTodo(formData: FormData) {
@@ -39,10 +39,18 @@ export async function updateTodo(id: number, formData: FormData) {
   redirect("/");
 }
 
-export async function getDoneCount() {
-  const [row] = await db
+export async function getDoneCount(): Promise<number> {
+  const [result] = await db
     .select({ value: count() })
     .from(todo)
     .where(eq(todo.done, true));
-  return row?.value ?? 0;
+  return result?.value ?? 0;
+}
+
+export async function getDoneTodos() {
+  return await db
+    .select()
+    .from(todo)
+    .where(eq(todo.done, true))
+    .orderBy(todo.id);
 }

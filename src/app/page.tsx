@@ -1,10 +1,10 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { TodoList } from "./components/TodoList";
 import TodoForm from "./components/TodoForm";
-import Link from "next/link";
 import { getTodos, getDoneCount } from "./actions";
-import "../styles/style.css";
 
+import "./global.css";
 
 async function DoneCounter({
   doneCountPromise,
@@ -12,13 +12,8 @@ async function DoneCounter({
   doneCountPromise: Promise<number>;
 }) {
   const doneCount = await doneCountPromise;
-  return (
-    <span className="text-sm text-gray-500">
-      Выполнено: {doneCount}
-    </span>
-  );
+  return <span className="text-sm text-gray-500">Выполнено: {doneCount}</span>;
 }
-
 
 async function TodoListSection({
   todosPromise,
@@ -28,7 +23,6 @@ async function TodoListSection({
   const todos = await todosPromise;
   return <TodoList todos={todos} />;
 }
-
 
 function TodoListSkeleton() {
   return (
@@ -43,7 +37,6 @@ function TodoListSkeleton() {
     </ul>
   );
 }
-
 
 export default function Home() {
   const todosPromise = getTodos();

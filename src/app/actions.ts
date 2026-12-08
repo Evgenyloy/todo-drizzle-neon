@@ -2,7 +2,7 @@
 
 import { db } from "../db/index";
 import { todo } from "../db/schema";
-import { eq, count } from "drizzle-orm";
+import { eq, count, asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -53,4 +53,21 @@ export async function getDoneTodos() {
     .from(todo)
     .where(eq(todo.done, true))
     .orderBy(todo.id);
+}
+
+
+const PAGE_SIZE = 5;
+
+export async function getTodosPaginated(page: number) {
+  return await db
+    .select()
+    .from(todo)
+    .orderBy(asc(todo.id)) 
+    .limit(PAGE_SIZE)
+    .offset((page - 1) * PAGE_SIZE);
+}
+
+export async function getTodosCount(): Promise<number> {
+  const [result] = await db.select({ value: count() }).from(todo);
+  return result?.value ?? 0;
 }

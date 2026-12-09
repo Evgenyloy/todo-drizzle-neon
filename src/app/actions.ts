@@ -2,7 +2,7 @@
 
 import { db } from "../db/index";
 import { todo } from "../db/schema";
-import { eq, count, asc } from "drizzle-orm";
+import { asc, count, eq, ilike, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -55,19 +55,22 @@ export async function getDoneTodos() {
     .orderBy(todo.id);
 }
 
-
 const PAGE_SIZE = 5;
 
-export async function getTodosPaginated(page: number) {
+export async function getTodosPaginated(page: number, query: string = "") {
+  const where = query ? ilike(todo.text, `%${query}%`) : undefined;
+
   return await db
     .select()
     .from(todo)
-    .orderBy(asc(todo.id)) 
+    .where(where)
+    .orderBy(asc(todo.id))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
 }
 
-export async function getTodosCount(): Promise<number> {
-  const [result] = await db.select({ value: count() }).from(todo);
+export async function getTodosCount(query: string = ""): Promise<number> {
+  const where = query ? ilike(todo.text, `%${query}%`) : undefined;
+  const [result] = await db.select({ value: count() }).from(todo).where(where);
   return result?.value ?? 0;
 }

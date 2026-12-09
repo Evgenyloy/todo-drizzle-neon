@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TodoList } from "./components/TodoList";
 import TodoForm from "./components/TodoForm";
 import { getTodosPaginated, getTodosCount, getDoneCount } from "./actions";
+import { Search } from "./components/Search";
 
 import "./global.css";
 
@@ -62,14 +63,15 @@ function Pagination({
 async function PaginatedTodoList({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; query?: string }>;
 }) {
   const params = await searchParams;
   const currentPage = Math.max(1, Number(params?.page) || 1);
+  const query = params?.query ?? "";
 
   const [todos, totalCount] = await Promise.all([
-    getTodosPaginated(currentPage),
-    getTodosCount(),
+    getTodosPaginated(currentPage, query),
+    getTodosCount(query),
   ]);
 
   const totalPages = Math.ceil(totalCount / 5);
@@ -132,6 +134,10 @@ export default function Home({
       </div>
 
       <TodoForm />
+
+      <Suspense fallback={<div className="h-10 mb-4" />}>
+        <Search placeholder="Поиск задач..." />
+      </Suspense>
 
       <Suspense fallback={<ListSkeleton />}>
         <PaginatedTodoList searchParams={searchParams} />

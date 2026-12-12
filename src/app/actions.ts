@@ -5,16 +5,27 @@ import { todo } from "../db/schema";
 import { asc, count, eq, ilike, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 export async function getTodos() {
   return await db.select().from(todo).orderBy(todo.id);
 }
 
+const TodoSchema = z.object({
+  text: z
+    .string()
+    .min(1, "Текст не может быть пустым")
+    .max(500, "Слишком длинно"),
+});
+
 export async function addTodo(formData: FormData) {
-  const text = formData.get("text") as string;
-  if (!text) return;
-  await db.insert(todo).values({ text });
+  const parsed = TodoSchema.safeParse({ text: formData.get("text") });
+  if (!parsed.success) {
+    return;
+  }
+  await db.insert(todo).values({ text: parsed.data.text });
   revalidatePath("/");
+  revalidatePath("/done");
 }
 
 export async function toggleTodo(id: number) {

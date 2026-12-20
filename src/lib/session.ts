@@ -27,3 +27,8 @@ export async function getSession() {
     return null;
   }
 }
+
+export async function getCurrentUserId(): Promise<number | null> {
+  const session = await getSession();
+  return session?.userId ?? null;
+}

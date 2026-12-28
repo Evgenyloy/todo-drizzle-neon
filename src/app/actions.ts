@@ -6,14 +6,18 @@ import { asc, count, eq, ilike, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUserId } from "../lib/session";
+import { users } from "../db/schema";
+import bcrypt from "bcryptjs";
+import { createSession } from "../lib/session";
 
 const PAGE_SIZE = 5;
 
 async function requireUserId(): Promise<number> {
   const userId = await getCurrentUserId();
-  if (userId) return userId;
-
-  return 1;
+  if (!userId) {
+    redirect("/login");
+  }
+  return userId;
 }
 
 export async function getTodosPaginated(page: number, query: string = "") {
@@ -102,5 +106,30 @@ export async function updateTodo(id: number, formData: FormData) {
     .where(and(eq(todo.id, id), eq(todo.userId, userId)));
   revalidatePath("/");
   revalidatePath("/done");
+  redirect("/");
+}
+
+export async function login(
+  prevState: { error: string } | null,
+  formData: FormData,
+): Promise<{ error: string } | null> {
+  const email = formData.get("email") as string;
+  const password = formData.get("password") as string;
+
+  if (!email || !password) {
+    return { error: "Заполните все поля" };
+  }
+
+  const [user] = await db.select().from(users).where(eq(users.email, email));
+  if (!user) {
+    return { error: "Неверный email или пароль" };
+  }
+
+  const isValid = await bcrypt.compare(password, user.passwordHash);
+  if (!isValid) {
+    return { error: "Неверный email или пароль" };
+  }
+
+  await createSession(user.id);
   redirect("/");
 }

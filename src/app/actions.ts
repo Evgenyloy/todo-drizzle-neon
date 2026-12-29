@@ -9,6 +9,7 @@ import { getCurrentUserId } from "../lib/session";
 import { users } from "../db/schema";
 import bcrypt from "bcryptjs";
 import { createSession } from "../lib/session";
+import { cookies } from "next/headers";
 
 const PAGE_SIZE = 5;
 
@@ -132,4 +133,9 @@ export async function login(
 
   await createSession(user.id);
   redirect("/");
+}
+
+export async function logout() {
+  (await cookies()).delete("session");
+  redirect("/login");
 }

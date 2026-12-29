@@ -1,62 +1,32 @@
-"use client";
-
-import { useActionState } from "react";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import Link from "next/link";
-import { login } from "../actions";
+import { getSession } from "../../lib/session";
+import { LoginForm } from "./LoginForm";
 
-const initialState = { error: "" };
-
-export default function LoginPage() {
-  const [state, formAction, pending] = useActionState(login, initialState);
+async function LoginContent() {
+  const session = await getSession();
+  if (session) {
+    redirect("/");
+  }
 
   return (
-    <main className="p-8 max-w-xl mx-auto">
+    <>
       <h1 className="text-2xl font-bold mb-6">Вход</h1>
-
-      <form action={formAction} className="flex flex-col gap-4">
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium mb-1">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            className="border p-2 rounded w-full"
-            defaultValue="demo@example.com"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="password" className="block text-sm font-medium mb-1">
-            Пароль
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            required
-            className="border p-2 rounded w-full"
-            defaultValue="password123"
-          />
-        </div>
-
-        {state?.error && <p className="text-red-500 text-sm">{state.error}</p>}
-
-        <button
-          type="submit"
-          disabled={pending}
-          className="bg-blue-500 text-white px-4 py-2 rounded cursor-pointer disabled:opacity-50"
-        >
-          {pending ? "Вход..." : "Войти"}
-        </button>
-      </form>
-
+      <LoginForm />
       <p className="mt-4 text-sm text-gray-500">
         Демо-доступ: demo@example.com / password123
       </p>
+    </>
+  );
+}
 
+export default function LoginPage() {
+  return (
+    <main className="p-8 max-w-xl mx-auto">
+      <Suspense fallback={<p className="text-gray-500">Загрузка...</p>}>
+        <LoginContent />
+      </Suspense>
       <Link href="/" className="block mt-4 text-blue-500 hover:underline">
         ← На главную
       </Link>
